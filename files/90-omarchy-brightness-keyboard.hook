@@ -1,0 +1,10 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = omarchy
+
+[Action]
+Description = Reapplying keyboard-backlight status patch to omarchy-brightness-keyboard...
+When = PostTransaction
+Exec = /usr/local/share/omarchy-patches/keyboard-backlight-status.sh

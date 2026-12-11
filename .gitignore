@@ -1,0 +1,6 @@
+# Nichts Großes hier – nur Sicherheitsnetze für den Fall, dass beim Testen
+# Dateien im Arbeitsbaum landen.
+*.bak
+*.bak.*
+*.orig
+*.log

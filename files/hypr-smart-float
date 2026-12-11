@@ -1,0 +1,32 @@
+#!/bin/bash
+# Toggle the focused window between tiled and a centered float at 90 % of the
+# monitor, the way Dusky's Super+D "Smart Float" does it.
+set -u
+
+info=$(hyprctl activewindow -j) || exit 0
+addr=$(jq -r '.address // empty' <<<"$info")
+floating=$(jq -r '.floating // false' <<<"$info")
+[[ -n $addr ]] || exit 0
+window="address:$addr"
+
+unfloat() {
+  hyprctl dispatch "hl.dsp.window.float({ window = \"$window\", action = \"unset\" })" >/dev/null 2>&1 ||
+    hyprctl dispatch togglefloating "$window" >/dev/null
+}
+
+if [[ $floating == true ]]; then
+  unfloat
+  exit 0
+fi
+
+read -r width height < <(
+  hyprctl monitors -j | jq -r '.[] | select(.focused) |
+    "\(((.width / .scale) * 0.9) | floor) \(((.height / .scale) * 0.9) | floor)"'
+)
+[[ -n ${width:-} && -n ${height:-} ]] || exit 0
+
+if ! hyprctl --batch "dispatch hl.dsp.window.float({ action = \"set\" }); dispatch hl.dsp.window.resize({ x = $width, y = $height, relative = false }); dispatch hl.dsp.window.center()" >/dev/null 2>&1; then
+  hyprctl dispatch setfloating "$window" >/dev/null
+  hyprctl dispatch resizeactive exact "$width" "$height" >/dev/null
+  hyprctl dispatch centerwindow "$window" >/dev/null
+fi

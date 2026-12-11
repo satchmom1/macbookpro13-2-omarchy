@@ -1,0 +1,6 @@
+#!/bin/bash
+# Re-start the Touch Bar renderer after the graphical session is up, so that
+# the t1bridge-omarchy desktop provider always receives WAYLAND_DISPLAY and
+# OMARCHY_PATH (issue #35). Omarchy runs ~/.config/omarchy/hooks/post-boot.d/*
+# about two seconds after Hyprland starts.
+exec /usr/lib/t1bridge-omarchy/session-start --autostart
